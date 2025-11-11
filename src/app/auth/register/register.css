@@ -1,0 +1,31 @@
+.register-card {
+    max-width: 720px;
+    margin: 32px auto;
+    padding: 20px;
+    background: #f6feff;
+    border: 1px solid #8deff6;
+    border-radius: 8px;
+    h2 {
+        color: #006f75;
+    }
+    label {
+        display: block;
+        margin-bottom: 10px;
+        select,
+        input {
+            width: 100%;
+            padding: 8px;
+            border-radius: 6px;
+        }
+    }
+    button {
+        background: #00c6d6;
+        color: #fff;
+        padding: 8px 12px;
+        border-radius: 6px;
+        border: none;
+    }
+    .error {
+        color: #b00020;
+    }
+}

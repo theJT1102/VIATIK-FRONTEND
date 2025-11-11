@@ -1,0 +1,167 @@
+<app-navbar></app-navbar>
+
+<header class="page-header py-4 bg-white shadow-sm">
+    <div class="container d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="mb-0 text-primary fw-bold">Inicio</h2>
+            <small class="text-muted">Bienvenido, {{ user?.nombre || user?.username }}</small>
+        </div>
+        <div class="text-end">
+            <div class="small text-muted">Rol: <strong>{{ user?.rolPrincipal || 'USUARIO' }}</strong></div>
+            <div class="small text-muted">© {{ year }} VIATIK</div>
+        </div>
+    </div>
+</header>
+
+<main class="py-5">
+    <div class="container">
+        <!-- Resumen del rendidor -->
+        <section class="mb-4">
+            <div class="row g-3">
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="card summary-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="text-muted small">Fondos (tuyos)</div>
+                                    <div class="h5 fw-bold">{{ resumen.fondosPropios }}</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="text-muted small">Total</div>
+                                    <div class="h6 text-primary fw-semibold">S/ {{ resumen.montoFondosPropios | number:'1.2-2' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="card summary-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <div class="text-muted small">Gastos (tuyos)</div>
+                                    <div class="h5 fw-bold">{{ resumen.gastosPropios }}</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="text-muted small">Total</div>
+                                    <div class="h6 text-primary fw-semibold">S/ {{ resumen.montoGastosPropios | number:'1.2-2' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Acciones rápidas -->
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="card actions-card">
+                        <div class="card-body d-flex flex-column gap-2">
+                            <button class="btn btn-outline-primary w-100" (click)="crearFondo()">Crear fondo</button>
+                            <button class="btn btn-outline-primary w-100" (click)="crearPlanilla()">Crear planilla</button>
+                            <button class="btn btn-link text-primary p-0 mt-2" (click)="verTodosFondos()">Ver todos los fondos</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estado general / para roles -->
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="card summary-card">
+                        <div class="card-body">
+                            <div class="text-muted small">Vista</div>
+                            <div class="h6 fw-bold">
+                                <!-- Muestra tipo de vista según rol -->
+                                <ng-container *ngIf="user?.rolPrincipal as role">
+                                    <span *ngIf="role.toUpperCase() === 'ADMINISTRADOR'">Administrador</span>
+                                    <span *ngIf="role.toUpperCase() === 'FINANCIERO'">Financiero</span>
+                                    <span *ngIf="role.toUpperCase() === 'CONTABLE'">Contable</span>
+                                    <span *ngIf="role.toUpperCase() !== 'ADMINISTRADOR' && role.toUpperCase() !== 'FINANCIERO' && role.toUpperCase() !== 'CONTABLE'">Rendidor</span>
+                                </ng-container>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- Sección para roles con visión ampliada -->
+        <section>
+            <!-- Para administradores y financieros / contables: resumen global -->
+            <div *ngIf="user?.rolPrincipal && (user.rolPrincipal.toUpperCase() === 'ADMINISTRADOR' || user.rolPrincipal.toUpperCase() === 'FINANCIERO' || user.rolPrincipal.toUpperCase() === 'CONTABLE')">
+                <h5 class="mb-3 text-primary">Resumen global</h5>
+                <div class="row g-3 align-items-stretch mb-4">
+                    <div class="col-12 col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="text-muted small">Fondos totales</div>
+                                <div class="h4 fw-bold">{{ resumen.fondosTotales }}</div>
+                                <div class="text-primary">S/ {{ resumen.montoFondosTotales | number:'1.2-2' }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="text-muted small">Gastos totales</div>
+                                <div class="h4 fw-bold">{{ resumen.gastosTotales }}</div>
+                                <div class="text-primary">S/ {{ resumen.montoGastosTotales | number:'1.2-2' }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin: artículos (resumen pequeño) -->
+                    <div class="col-12 col-md-4" *ngIf="user.rolPrincipal.toUpperCase() === 'ADMINISTRADOR'">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <div class="text-muted small">Artículos</div>
+                                        <div class="h5 fw-bold">{{ resumen.articulosResumen.length }}</div>
+                                    </div>
+                                    <div class="text-end">
+                                        <button class="btn btn-sm btn-outline-primary" (click)="router.navigate(['/articulos'])">Ver</button>
+                                    </div>
+                                </div>
+                                <ul class="list-unstyled mt-3 mb-0 small text-muted">
+                                    <li *ngFor="let a of resumen.articulosResumen">{{ a.titulo }} ({{ a.qty }})</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4 d-flex gap-2">
+                    <button class="btn btn-primary" (click)="verTodosFondos()">Ir a fondos</button>
+                    <button class="btn btn-outline-primary" (click)="verTodosGastos()">Ir a gastos</button>
+                </div>
+            </div>
+
+            <!-- Vista para rendidor simple (si no es admin/financiero/contable) -->
+            <div *ngIf="!user?.rolPrincipal || (user.rolPrincipal && ['USUARIO','RENDIDOR'].includes(user.rolPrincipal.toUpperCase()))">
+                <h5 class="mb-3 text-primary">Tus movimientos</h5>
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <div class="text-muted small">Fondos creados</div>
+                                <div class="h5 fw-bold">{{ resumen.fondosPropios }}</div>
+                            </div>
+                            <div class="text-end">
+                                <div class="text-muted small">Gastos</div>
+                                <div class="h5 fw-bold">{{ resumen.gastosPropios }}</div>
+                            </div>
+                        </div>
+                        <div class="mt-3 text-muted small">Resumen rápido de tus fondos y gastos recientes (visual)</div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" (click)="crearFondo()">Crear fondo</button>
+                    <button class="btn btn-outline-primary" (click)="crearPlanilla()">Crear planilla</button>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>

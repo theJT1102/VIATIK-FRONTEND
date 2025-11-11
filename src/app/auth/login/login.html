@@ -1,0 +1,64 @@
+<!-- src/app/auth/login.html -->
+<div class="row justify-content-center">
+    <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0 overflow-hidden">
+            <div class="row g-0">
+                <!-- Lado visual (imagen / color) -->
+                <div class="col-12 col-md-5 d-none d-md-flex align-items-center justify-content-center bg-primary-subtle p-4" style="background: linear-gradient(180deg, #e6f7ff 0%, #d7f0ff 100%);">
+                    <div class="text-center">
+                        <h3 class="fw-bold text-primary mb-1">VIATIK</h3>
+                        <p class="text-muted mb-0 small">Accede a tu cuenta</p>
+                        <img src="https://i.ibb.co/ycY2QC9M/vatik.png" alt="VIATIK logo" class="img-fluid mt-3" style="max-height:140px;">
+                    </div>
+                </div>
+
+                <!-- Formulario -->
+                <div class="col-12 col-md-7 p-4">
+                    <h4 class="mb-1 text-primary fw-bold text-center">Iniciar sesión</h4>
+                    <p class="text-muted small mb-3 text-center">Ingresa tus credenciales para continuar</p>
+
+                    <!-- Mensajes globales -->
+                    <div *ngIf="errorMsg" class="alert alert-danger" role="alert">
+                        {{ errorMsg }}
+                    </div>
+
+                    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Usuario</label>
+                            <input id="username" formControlName="username" class="form-control" placeholder="ej: usuario.empresa">
+                            <div *ngIf="usernameControl?.touched && usernameControl?.invalid" class="form-text text-danger">
+                                Usuario requerido
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Contraseña</label>
+                            <input id="password" type="password" formControlName="password" class="form-control" placeholder="Tu contraseña">
+                            <div *ngIf="passwordControl?.touched && passwordControl?.invalid" class="form-text text-danger">
+                                Contraseña requerida
+                            </div>
+                        </div>
+
+                        <div class="d-grid mb-2">
+                            <button type="submit" class="btn btn-primary btn-lg" [disabled]="loading">
+                <span *ngIf="loading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                Acceder
+              </button>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <small class="text-muted">¿No tienes cuenta?</small>
+                            <a routerLink="/register" class="btn btn-link text-primary">Regístrate</a>
+                        </div>
+
+                        <div class="text-center small text-muted">
+                            <a class="link-secondary" routerLink="/forgot-password">¿Olvidaste tu contraseña?</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+</div>

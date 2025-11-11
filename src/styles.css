@@ -1,0 +1,64 @@
+/* Forzar fondo gris global */
+
+:root {
+    --page-bg: #dce3eb;
+    --content-bg: #fff;
+}
+
+html,
+body,
+app-root {
+    height: 100%;
+    background-color: var(--page-bg);
+}
+
+
+/* Asegurar que contenedores no tapen el fondo gris */
+
+.container,
+.container-fluid,
+.row,
+.col-12,
+.col-sm-10,
+.col-md-8,
+.col-lg-6 {
+    background-color: transparent !important;
+}
+
+
+/* Mantener solo las cards con fondo blanco para contraste */
+
+.card,
+.card-body {
+    background-color: var(--content-bg);
+}
+
+
+/* Si había reglas que ponían .bg-white amplia, hacer transparente salvo donde interese */
+
+.bg-white {
+    background-color: transparent !important;
+}
+
+
+/* Evitar márgenes inesperados del body */
+
+body {
+    margin: 0;
+    padding: 0;
+}
+
+
+/* Opcional: dar un padding lateral al main para que las cards no queden pegadas al borde */
+
+main .container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+
+/* En caso de encapsulación agresiva en componentes */
+
+:root ::ng-deep .bg-white {
+    background-color: transparent !important;
+}

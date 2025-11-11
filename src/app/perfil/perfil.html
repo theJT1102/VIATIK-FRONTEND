@@ -1,0 +1,100 @@
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="text-primary">Gestión de Perfiles</h4>
+        <button class="btn btn-primary" (click)="openCreate(perfilModal)">+ Crear perfil</button>
+    </div>
+
+    <div *ngIf="loading" class="text-center py-4">Cargando...</div>
+
+    <table class="table table-hover" *ngIf="!loading">
+        <thead class="table-light">
+            <tr>
+                <th>#</th>
+                <th>Nombre</th>
+                <th>Empresa</th>
+                <th>Usuarios</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let p of perfiles">
+                <td>{{ p.idPerfil }}</td>
+                <td>{{ p.nombre }}</td>
+                <td>{{ p.idEmpresa }}</td>
+                <td>
+                    <div>{{ asStringUsuarios(p.usuariosAsignados || p.usuarios) }}</div>
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" (click)="openEdit(perfilModal, p)">Editar</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal -->
+<ng-template #perfilModal let-modal>
+    <div class="modal-header">
+        <h5 class="modal-title">{{ editingId ? 'Editar perfil' : 'Crear perfil' }}</h5>
+        <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+    </div>
+
+    <div class="modal-body">
+        <form [formGroup]="modalForm">
+            <div class="mb-3">
+                <label class="form-label">Nombre</label>
+                <input class="form-control" formControlName="nombre">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Descripción</label>
+                <textarea class="form-control" formControlName="descripcion" rows="2"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Empresa</label>
+                <select class="form-select" formControlName="idEmpresa">
+          <option [ngValue]="null">--</option>
+          <option *ngFor="let e of empresas" [value]="e.id">{{ e.nombre }}</option>
+        </select>
+            </div>
+
+            <!-- Usuarios asignados: simplificado (multi-select) -->
+            <div class="mb-3">
+                <label class="form-label">Usuarios (selección múltiple)</label>
+                <select class="form-select" multiple [ngModel]="modalForm.value.usuarios" (ngModelChange)="modalForm.patchValue({ usuarios: $event })">
+          <option *ngFor="let u of usuarios" [ngValue]="{ idUsuario: u.id, rol: u.rol }">{{ u.nombre }} ({{ u.rol }})</option>
+        </select>
+                <div class="form-text">Asigne los usuarios y defina sus roles dentro del payload (ej. FINANCIERO, CONTABLE, APROBADOR, RENDIDOR).</div>
+            </div>
+
+            <div class="row g-2">
+                <div class="col-4">
+                    <label class="form-label">Almacenes</label>
+                    <select class="form-select" multiple [ngModel]="modalForm.value.almacenes" (ngModelChange)="modalForm.patchValue({ almacenes: $event })">
+            <option *ngFor="let a of almacenes" [ngValue]="a.idAlmacen">{{ a.nombre }}</option>
+          </select>
+                </div>
+
+                <div class="col-4">
+                    <label class="form-label">Categorías</label>
+                    <select class="form-select" multiple [ngModel]="modalForm.value.categorias" (ngModelChange)="modalForm.patchValue({ categorias: $event })">
+            <option *ngFor="let c of categorias" [ngValue]="c.idCategoria">{{ c.nombre }}</option>
+          </select>
+                </div>
+
+                <div class="col-4">
+                    <label class="form-label">Proyectos</label>
+                    <select class="form-select" multiple [ngModel]="modalForm.value.proyectos" (ngModelChange)="modalForm.patchValue({ proyectos: $event })">
+            <option *ngFor="let p of proyectos" [ngValue]="p.id">{{ p.nombre }}</option>
+          </select>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" (click)="modal.dismiss()">Cancelar</button>
+        <button class="btn btn-primary" type="button" (click)="save(modal)">{{ saving ? 'Guardando...' : 'Guardar' }}</button>
+    </div>
+</ng-template>

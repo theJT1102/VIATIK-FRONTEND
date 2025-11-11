@@ -1,0 +1,21 @@
+:root {
+    --accent: #00cfe8;
+}
+
+h4.text-primary {
+    color: var(--accent);
+}
+
+.btn-primary {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+.table thead {
+    background: #f2fbfc;
+}
+
+.form-text {
+    font-size: 0.85rem;
+    color: #6c757d;
+}

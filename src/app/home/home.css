@@ -1,0 +1,34 @@
+/* acento celeste */
+
+:root {
+    --accent: #0d9bff;
+    --accent-100: #e6f7ff;
+}
+
+.page-header {
+    border-bottom: 1px solid #eef6fb;
+}
+
+.summary-card .card-body {
+    min-height: 90px;
+}
+
+.card {
+    border-radius: 10px;
+}
+
+.btn-primary {
+    background-color: var(--accent);
+    border-color: var(--accent);
+}
+
+.btn-primary:hover {
+    background-color: #0b88e6;
+    border-color: #0b88e6;
+}
+
+.actions-card {
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+}

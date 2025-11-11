@@ -1,0 +1,257 @@
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-10 col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h4 class="fw-bold text-primary text-center mb-3">Registrar Planilla</h4>
+
+                    <form [formGroup]="form" (ngSubmit)="createPlanilla()">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre</label>
+                            <input class="form-control" formControlName="nombre" placeholder="Ej. Viaje Lima - Cusco">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Descripción</label>
+                            <textarea class="form-control" formControlName="descripcion" rows="2"></textarea>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label">Moneda</label>
+                                <select class="form-select" formControlName="moneda">
+                  <option *ngFor="let m of monedas" [value]="m">{{ m }}</option>
+                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Perfil</label>
+                                <select class="form-select" formControlName="idPerfil">
+                  <option [ngValue]="null">-- Seleccionar perfil --</option>
+                  <option *ngFor="let p of perfiles" [value]="p.idPerfil">{{ p.nombre }}</option>
+                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Rendidor</label>
+                            <input class="form-control" formControlName="idRendidor" readonly>
+                        </div>
+
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-primary" type="submit" [disabled]="creatingPlanilla">Crear planilla</button>
+
+                            <button class="btn btn-outline-secondary" type="button" [disabled]="!createdPlanillaId" (click)="openGastoModal(gastoModal, 'SUSTENTADO')">+ Agregar gasto (Sustentado)</button>
+
+                            <button class="btn btn-outline-secondary" type="button" [disabled]="!createdPlanillaId" (click)="openGastoModal(gastoModal, 'MOVILIDAD')">+ Agregar gasto (Movilidad)</button>
+
+                            <button class="btn btn-outline-secondary" type="button" [disabled]="!createdPlanillaId" (click)="openGastoModal(gastoModal, 'ARTICULO')">+ Agregar gasto (Artículo)</button>
+
+                            <button class="btn btn-success ms-auto" type="button" [disabled]="!createdPlanillaId" (click)="enviarPlanilla()">Enviar para aprobación</button>
+                        </div>
+
+                        <div *ngIf="createdPlanillaId" class="mt-3 small text-success">Planilla creada (ID: {{ createdPlanillaId }}). Puedes agregar gastos.</div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<ng-template #gastoModal let-modal>
+    <div class="modal-header">
+        <h5 class="modal-title">Agregar gasto - {{ gastoType }}</h5>
+        <button type="button" class="btn-close" aria-label="Close" (click)="modal.dismiss()"></button>
+    </div>
+
+    <div class="modal-body">
+        <form [formGroup]="gastoForm">
+            <div class="row g-2">
+                <div class="col-6 mb-2">
+                    <label class="form-label">RUC proveedor</label>
+                    <input class="form-control" formControlName="rucProveedor">
+                </div>
+                <div class="col-6 mb-2">
+                    <label class="form-label">Serie documento</label>
+                    <input class="form-control" formControlName="serieDocumento">
+                </div>
+            </div>
+
+            <div class="row g-2 mb-2">
+                <div class="col-4">
+                    <label class="form-label">Fecha registro</label>
+                    <input class="form-control" formControlName="fechaRegistro" readonly>
+                </div>
+                <div class="col-4">
+                    <label class="form-label">Fecha contabilización</label>
+                    <input class="form-control" type="date" formControlName="fechaContabilizacion">
+                </div>
+                <div class="col-4">
+                    <label class="form-label">Fecha emisión</label>
+                    <input class="form-control" type="date" formControlName="fechaEmision">
+                </div>
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label">Comentario</label>
+                <textarea class="form-control" formControlName="comentario" rows="2"></textarea>
+            </div>
+
+            <!-- Sustentado -->
+            <div *ngIf="gastoType === 'SUSTENTADO'">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="small text-muted">Líneas (máx {{ maxLineasSustentado }})</div>
+                    <button class="btn btn-sm btn-outline-primary" type="button" (click)="addLineaSustentado()" [disabled]="lineasSustentado.length>=maxLineasSustentado">+ Línea</button>
+                </div>
+
+                <div formArrayName="detalle">
+                    <div formArrayName="lineas">
+                        <div *ngFor="let _ of lineasSustentado.controls; let i = index" [formGroupName]="i" class="mb-2">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-3">
+                                    <label class="form-label">Categoría</label>
+                                    <select class="form-select" formControlName="idCategoria">
+                    <option [ngValue]="null">--</option>
+                    <option *ngFor="let c of categoriasGasto" [value]="c.idCategoria">{{ c.nombre }}</option>
+                  </select>
+                                </div>
+                                <div class="col-2">
+                                    <label class="form-label">Impuesto</label>
+                                    <select class="form-select" formControlName="tipoImpuesto">
+                    <option value="I18">I18</option>
+                    <option value="I10">I10</option>
+                    <option value="EX">EX</option>
+                  </select>
+                                </div>
+                                <div class="col-3">
+                                    <label class="form-label">Total</label>
+                                    <input class="form-control" type="number" min="0.01" step="0.01" formControlName="totalLinea" (input)="recalcularSustentado()">
+                                </div>
+                                <div class="col-3">
+                                    <label class="form-label">Centro de costo</label>
+                                    <select class="form-select" formControlName="idCentroCosto">
+                    <option [ngValue]="null">--</option>
+                    <option *ngFor="let cc of centrosCosto" [value]="cc.idCentroCosto">{{ cc.nombre }}</option>
+                  </select>
+                                </div>
+                                <div class="col-1 text-end">
+                                    <button class="btn btn-sm btn-danger" type="button" (click)="removeLineaSustentado(i)">×</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 d-flex justify-content-end gap-3">
+                        <div class="text-end small text-muted">Precio bruto<br><strong>S/ {{ gastoForm?.get('detalle.precioBruto')?.value || 0 }}</strong></div>
+                        <div class="text-end small text-muted">IGV<br><strong>S/ {{ gastoForm?.get('detalle.igv')?.value || 0 }}</strong></div>
+                        <div class="text-end small text-muted">Total<br><strong>S/ {{ gastoForm?.get('detalle.total')?.value || 0 }}</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Movilidad -->
+            <div *ngIf="gastoType === 'MOVILIDAD'">
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label">Categoría movilidad</label>
+                        <select class="form-select" formControlName="detalle.idCategoriaMovilidad" (change)="recalcularMovilidad()">
+              <option [ngValue]="null">--</option>
+              <option *ngFor="let c of categoriasMovilidad" [value]="c.idCategoriaMovilidad">{{ c.nombre }}</option>
+            </select>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Centro de costo</label>
+                        <select class="form-select" formControlName="detalle.idCentroCosto">
+              <option [ngValue]="null">--</option>
+              <option *ngFor="let cc of centrosCosto" [value]="cc.idCentroCosto">{{ cc.nombre }}</option>
+            </select>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="small text-muted">Rutas (máx {{ maxLineasMovilidad }})</div>
+                    <button class="btn btn-sm btn-outline-primary" type="button" (click)="addRutaMovilidad()" [disabled]="rutasMovilidad.length>=maxLineasMovilidad">+ Ruta</button>
+                </div>
+
+                <div formArrayName="detalle">
+                    <div formArrayName="rutas">
+                        <div *ngFor="let _ of rutasMovilidad.controls; let i = index" [formGroupName]="i" class="mb-2">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-3"><input class="form-control" placeholder="Partida" formControlName="puntoPartida"></div>
+                                <div class="col-3"><input class="form-control" placeholder="Destino" formControlName="puntoDestino"></div>
+                                <div class="col-2"><input class="form-control" type="date" formControlName="fecha" (change)="recalcularMovilidad()"></div>
+                                <div class="col-2"><input class="form-control" type="number" min="0.01" step="0.01" formControlName="total" (input)="recalcularMovilidad()"></div>
+                                <div class="col-1">
+                                    <select class="form-select" formControlName="descripcion">
+                    <option value="CLIENTES">CLIENTES</option>
+                    <option value="PROVEEDORES">PROVEEDORES</option>
+                    <option value="OTROS">OTROS</option>
+                  </select>
+                                </div>
+                                <div class="col-1 text-end"><button class="btn btn-sm btn-danger" type="button" (click)="removeRutaMovilidad(i)">×</button></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 text-end small text-muted">Total rutas: <strong>S/ {{ gastoForm?.get('detalle.totalGeneral')?.value || 0 }}</strong></div>
+                </div>
+            </div>
+
+            <!-- Artículo -->
+            <div *ngIf="gastoType === 'ARTICULO'">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="small text-muted">Items (máx {{ maxLineasArticulo }})</div>
+                    <button class="btn btn-sm btn-outline-primary" type="button" (click)="addItemArticulo()" [disabled]="itemsArticulo.length>=maxLineasArticulo">+ Item</button>
+                </div>
+
+                <div formArrayName="detalle">
+                    <div formArrayName="items">
+                        <div *ngFor="let _ of itemsArticulo.controls; let i = index" [formGroupName]="i" class="mb-2">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-3">
+                                    <label class="form-label small">Artículo (buscador)</label>
+                                    <input class="form-control" placeholder="Buscar artículo..." (input)="$event" />
+                                    <!-- onSelectArticulo(i, articulo) cuando selecciones -->
+                                </div>
+                                <div class="col-2">
+                                    <label class="form-label small">Almacén</label>
+                                    <select class="form-select" formControlName="idAlmacen">
+                    <option [ngValue]="null">--</option>
+                    <option *ngFor="let a of almacenesPorPerfil" [value]="a.idAlmacen">{{ a.nombre }}</option>
+                  </select>
+                                </div>
+                                <div class="col-2">
+                                    <label class="form-label small">Unidad</label>
+                                    <select class="form-select" formControlName="idUnidadMedida">
+                    <option [ngValue]="null">--</option>
+                    <!-- llenar unidades según artículo seleccionado -->
+                  </select>
+                                </div>
+                                <div class="col-2">
+                                    <label class="form-label small">Cantidad</label>
+                                    <input class="form-control" type="number" min="0.000001" step="0.000001" formControlName="cantidad" (input)="recalcularArticulo()">
+                                </div>
+                                <div class="col-2">
+                                    <label class="form-label small">Precio unitario</label>
+                                    <input class="form-control" type="number" min="0.000001" step="0.000001" formControlName="precioUnitario" (input)="recalcularArticulo()">
+                                </div>
+                                <div class="col-1 text-end"><button class="btn btn-sm btn-danger" type="button" (click)="removeItemArticulo(i)">×</button></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 d-flex justify-content-end gap-3">
+                        <div class="text-end small text-muted">Precio bruto<br><strong>S/ {{ gastoForm?.get('detalle.precioBruto')?.value || 0 }}</strong></div>
+                        <div class="text-end small text-muted">IGV<br><strong>S/ {{ gastoForm?.get('detalle.igv')?.value || 0 }}</strong></div>
+                        <div class="text-end small text-muted">Total<br><strong>S/ {{ gastoForm?.get('detalle.total')?.value || 0 }}</strong></div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="modal-footer">
+        <button class="btn btn-secondary" type="button" (click)="modal.dismiss()">Cancelar</button>
+        <button class="btn btn-primary" type="button" (click)="saveGasto(modal)">Guardar gasto</button>
+    </div>
+</ng-template>

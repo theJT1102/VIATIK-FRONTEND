@@ -1,0 +1,80 @@
+<p>gasto works!</p>
+<app-navbar></app-navbar>
+
+<main class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <h4 class="card-title mb-2 text-primary text-center fw-bold">Agregar gasto</h4>
+                        <p class="text-muted small text-center mb-3">Añade un gasto a la planilla seleccionada</p>
+
+                        <div *ngIf="successMsg" class="alert alert-success">{{ successMsg }}</div>
+                        <div *ngIf="errorMsg" class="alert alert-danger">{{ errorMsg }}</div>
+
+                        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+                            <div class="mb-3">
+                                <label class="form-label">Tipo de gasto</label>
+                                <select class="form-select" formControlName="tipoGasto">
+                  <option value="SUSTENTADO">Sustentado</option>
+                  <option value="MOVILIDAD">Movilidad</option>
+                  <option value="ARTICULO">Artículo</option>
+                </select>
+                            </div>
+
+                            <div class="row g-2">
+                                <div class="col-6 mb-3">
+                                    <label class="form-label">Fecha emisión</label>
+                                    <input type="date" class="form-control" formControlName="fechaEmision">
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label class="form-label">Fecha contabilización</label>
+                                    <input type="date" class="form-control" formControlName="fechaContabilizacion">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Proveedor (RUC)</label>
+                                <input class="form-control" formControlName="rucProveedor" placeholder="Opcional">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Serie documento</label>
+                                <input class="form-control" formControlName="serieDocumento" placeholder="Ej: F001-123">
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Monto (S/)</label>
+                                <input type="number" class="form-control" formControlName="detalleMonto" min="0.01" step="0.01">
+                                <div *ngIf="detalleMonto?.touched && detalleMonto?.invalid" class="form-text text-danger">
+                                    Monto requerido y mayor a 0
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Comentario (opcional)</label>
+                                <textarea class="form-control" formControlName="comentario" rows="2"></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Descripción del detalle</label>
+                                <input class="form-control" formControlName="detalleDescripcion" placeholder="Breve descripción del gasto">
+                            </div>
+
+                            <div class="d-flex gap-2 mt-3">
+                                <button class="btn btn-primary flex-grow-1" type="submit" [disabled]="loading">
+                  <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                  Agregar gasto
+                </button>
+                                <button class="btn btn-outline-secondary" type="button" (click)="router.navigate(['/planillas'])">Volver</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <p class="text-center text-muted small mt-3">© {{ year }} VIATIK</p>
+            </div>
+        </div>
+    </div>
+</main>

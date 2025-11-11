@@ -1,0 +1,64 @@
+<header class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center" routerLink="/">
+            <img src="https://i.ibb.co/ycY2QC9M/vatik.png" width="34" height="34" class="me-2" /> VIATIK
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item"><a class="nav-link" routerLink="/home" routerLinkActive="active">Inicio</a></li>
+                <li class="nav-item"><a class="nav-link" routerLink="/articulos" routerLinkActive="active">Artículos</a></li>
+                <li class="nav-item"><a class="nav-link" routerLink="/fondos" routerLinkActive="active">Fondos</a></li>
+
+                <!-- Dropdown administrativo visible solo a ADMINISTRADOR -->
+                <li class="nav-item dropdown" *ngIf="auth.isLoggedIn() && auth.currentUser?.rolPrincipal === 'ADMINISTRADOR'">
+                    <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">Administración</a>
+                    <ul class="dropdown-menu" aria-labelledby="adminDropdown">
+                        <li><a class="dropdown-item" routerLink="/admin/perfiles" routerLinkActive="active">Perfiles</a></li>
+                        <li><a class="dropdown-item" routerLink="/admin/usuarios" routerLinkActive="active">Usuarios</a></li>
+                        <li>
+                            <hr class="dropdown-divider" />
+                        </li>
+                        <li><a class="dropdown-item" routerLink="/admin/config" routerLinkActive="active">Configuración</a></li>
+                    </ul>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center">
+                <!-- Login y Register siempre visibles y fuera del dropdown.
+             Si el usuario está autenticado, se muestran acciones de usuario en su lugar. -->
+                <ng-container *ngIf="!auth.isLoggedIn(); else userMenu">
+                    <a class="btn btn-outline-primary me-2" routerLink="/login">Iniciar sesión</a>
+                    <a class="btn btn-primary" routerLink="/register">Registrar</a>
+                </ng-container>
+
+                <ng-template #userMenu>
+                    <div class="dropdown">
+                        <a class="d-flex align-items-center text-decoration-none dropdown-toggle" href="#" id="userMenuBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="avatar bg-primary text-white rounded-circle d-flex justify-content-center align-items-center me-2" style="width:34px;height:34px;">
+                                {{ auth.currentUser?.nombreCompleto?.charAt(0)?.toUpperCase() || 'U' }}
+                            </div>
+                            <div class="d-none d-lg-block">
+                                <div class="fw-semibold">{{ auth.currentUser?.nombreCompleto || 'Usuario' }}</div>
+                                <small class="text-muted">{{ auth.currentUser?.rolPrincipal || '' }}</small>
+                            </div>
+                        </a>
+
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenuBtn">
+                            <li><a class="dropdown-item" routerLink="/profile">Mi perfil</a></li>
+                            <li><a class="dropdown-item" routerLink="/settings">Ajustes</a></li>
+                            <li>
+                                <hr class="dropdown-divider" />
+                            </li>
+                            <li><button class="dropdown-item text-danger" (click)="logout()">Cerrar sesión</button></li>
+                        </ul>
+                    </div>
+                </ng-template>
+            </div>
+        </div>
+    </div>
+</header>
